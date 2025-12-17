@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D4A574">
+  <title>Kunst üben – Kidsneed</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --s-1:8px;--s-2:16px;--s-3:24px;--s-4:32px;
+      --radius-sm:12px;--radius-md:16px;--radius-lg:24px;--radius-xl:28px;
+      --shadow-soft:0 2px 10px rgba(45,42,38,.10);--shadow-subtle:0 1px 3px rgba(45,42,38,.06);
+      --bg-canvas:#F5F0E8;--bg-card:#FFFFFF;--bg-muted:#EDE8DC;
+      --ink-primary:#2D2A26;--ink-secondary:#6B665C;--ink-light:#9C9588;
+      --accent:#D4A574;--accent-light:rgba(212,165,116,.12);--accent-dark:#B48554;
+      --color-success:#7BA08A;--color-success-bg:rgba(123,160,138,.15);
+      --color-error:#C4726C;--color-error-bg:rgba(196,114,108,.15);
+      --color-warn:#D4A574;--color-warn-bg:rgba(212,165,116,.15);
+      --text-2xl:24px;--text-xl:20px;--text-lg:18px;--text-md:16px;--text-sm:14px;--text-xs:12px;
+      --motion-fast:150ms;--ease-out:cubic-bezier(0.33,1,0.68,1);
+      --app-max-w:560px;--font:'Nunito',system-ui,sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg-canvas);color:var(--ink-primary);font-family:var(--font);font-weight:600;font-size:var(--text-md);line-height:1.5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    *:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:var(--radius-sm)}
+    @media(prefers-reduced-motion:reduce){*{transition-duration:0.01ms!important;animation-duration:0.01ms!important}}
+    .app-frame{width:100%;height:100%;background:var(--bg-card);display:flex;flex-direction:column;overflow:hidden;position:relative}
+    @media(min-width:520px){body{padding:var(--s-3)}.app-frame{max-width:var(--app-max-w);height:94dvh;max-height:920px;border:3px solid var(--ink-primary);border-radius:var(--radius-lg);box-shadow:var(--shadow-subtle)}}
+    header{height:72px;padding:0 var(--s-3);display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);border-bottom:3px solid var(--ink-primary);background:var(--bg-card);flex:0 0 auto}
+    .brand{display:flex;flex-direction:column;gap:2px}.brand-title{font-size:var(--text-xl);font-weight:900;letter-spacing:-0.02em;line-height:1.1}.brand-subtitle{font-size:var(--text-xs);font-weight:900;text-transform:uppercase;letter-spacing:.10em;color:var(--ink-secondary)}
+    .header-stats{display:flex;gap:var(--s-1);align-items:center}
+    .pill{min-height:48px;padding:10px 12px;border-radius:var(--radius-sm);border:2px solid var(--ink-primary);background:var(--bg-muted);display:flex;align-items:center;gap:6px;cursor:pointer;transition:transform var(--motion-fast) var(--ease-out)}.pill:hover{box-shadow:var(--shadow-soft);transform:translateY(-1px)}.pill:active{transform:scale(0.98)}.pill .icon{font-size:16px}.pill .val{font-weight:900;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+    .viewport{flex:1;overflow-y:auto;padding:var(--s-3);background:radial-gradient(1200px 340px at 50% 0%,rgba(212,165,116,.08),transparent 60%),var(--bg-card);overscroll-behavior:contain}
+    .card{border:3px solid var(--ink-primary);border-radius:var(--radius-lg);background:var(--bg-card);box-shadow:var(--shadow-subtle);margin-bottom:var(--s-3)}.card-section{padding:var(--s-3)}.card-section+.card-section{border-top:3px solid var(--ink-primary)}
+    .section-label{font-size:var(--text-xs);font-weight:900;text-transform:uppercase;letter-spacing:.10em;color:var(--ink-secondary);margin-bottom:var(--s-2)}
+    .controls-row{display:flex;gap:var(--s-2);flex-wrap:wrap}.control-group{flex:1;min-width:120px}.control-group label{display:block;font-size:var(--text-xs);font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-secondary);margin-bottom:var(--s-1)}
+    select{width:100%;min-height:48px;padding:12px 14px;border-radius:var(--radius-sm);border:2px solid var(--ink-primary);background:var(--bg-muted);font-family:var(--font);font-weight:900;font-size:var(--text-sm);color:var(--ink-primary);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232D2A26' d='M6 8L2 4h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+    .grade-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-1)}.grade-btn{min-height:52px;border-radius:var(--radius-sm);border:2px solid var(--ink-primary);background:var(--bg-muted);font-family:var(--font);font-weight:900;font-size:var(--text-lg);color:var(--ink-primary);cursor:pointer;transition:transform var(--motion-fast) var(--ease-out)}.grade-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-soft)}.grade-btn:active{transform:scale(0.98)}.grade-btn.selected{background:var(--accent);color:white;border-color:var(--accent-dark)}
+    .task-area{background:var(--bg-muted);border:3px solid var(--ink-primary);border-radius:var(--radius-md);padding:var(--s-3);min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2)}.task-label{font-size:var(--text-xs);font-weight:900;text-transform:uppercase;letter-spacing:.10em;color:var(--accent)}.task-text{font-size:clamp(1rem,4vw,1.25rem);font-weight:800;text-align:center;line-height:1.5;color:var(--ink-primary);white-space:pre-wrap}
+    .visual-demo{display:flex;gap:var(--s-2);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--s-2) 0}
+    .color-swatch{width:60px;height:60px;border:3px solid var(--ink-primary);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}.color-swatch.large{width:80px;height:80px;font-size:32px}.color-swatch.question{background:var(--bg-card);border-style:dashed}
+    .shape-display{font-size:48px;line-height:1}
+    .artist-card{background:var(--bg-card);border:2px solid var(--ink-primary);border-radius:var(--radius-sm);padding:var(--s-2);text-align:center;max-width:200px}.artist-emoji{font-size:48px}.artist-name{font-weight:900;margin-top:var(--s-1)}
+    .answers{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-2);margin-top:var(--s-3)}.answers.single-col{grid-template-columns:1fr}.answers.three-col{grid-template-columns:repeat(3,1fr)}
+    .answer-btn{padding:var(--s-2) var(--s-3);border:3px solid var(--ink-primary);border-radius:var(--radius-md);background:var(--bg-card);font-family:var(--font);font-size:var(--text-md);font-weight:900;color:var(--ink-primary);cursor:pointer;transition:transform var(--motion-fast) var(--ease-out);min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center}.answer-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-soft);background:var(--accent-light)}.answer-btn:active{transform:scale(0.98)}.answer-btn.correct{background:var(--color-success);border-color:var(--color-success);color:white}.answer-btn.incorrect{background:var(--color-error);border-color:var(--color-error);color:white}.answer-btn:disabled{cursor:not-allowed;opacity:.7}
+    .answer-btn .swatch{width:32px;height:32px;border:2px solid var(--ink-primary);border-radius:6px;margin-right:var(--s-1)}
+    .feedback{margin-top:var(--s-3);padding:var(--s-2);border-radius:var(--radius-sm);border:2px solid var(--ink-primary);background:var(--bg-muted);font-weight:800;font-size:var(--text-sm);color:var(--ink-secondary);display:flex;align-items:flex-start;gap:10px}.feedback .ficon{font-size:18px;flex-shrink:0}.feedback.success{background:var(--color-success-bg);border-color:var(--color-success);color:#2D5A3A}.feedback.error{background:var(--color-error-bg);border-color:var(--color-error);color:#6B3A32}
+    .history-dots{display:flex;gap:6px;margin-top:var(--s-2);justify-content:center;flex-wrap:wrap}.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink-primary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}.dot.correct{background:var(--color-success-bg);border-color:var(--color-success);color:var(--color-success)}.dot.incorrect{background:var(--color-error-bg);border-color:var(--color-error);color:var(--color-error)}
+    .btn{min-height:52px;padding:14px 18px;border-radius:var(--radius-sm);border:2px solid var(--ink-primary);background:var(--bg-card);color:var(--ink-secondary);font-family:var(--font);font-weight:900;font-size:var(--text-md);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--motion-fast) var(--ease-out);text-decoration:none}.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-soft)}.btn:active{transform:translateY(1px)}.btn.primary{background:var(--accent);color:white;border-color:var(--accent-dark)}.btn.primary:hover{filter:brightness(1.05)}.btn:disabled{opacity:.4;cursor:not-allowed}
+    .actions{display:flex;gap:var(--s-2);margin-top:var(--s-3)}.actions .btn{flex:1}
+    footer{flex:0 0 auto;padding:var(--s-2) var(--s-3);padding-bottom:max(var(--s-2),env(safe-area-inset-bottom));background:var(--bg-card);border-top:3px solid var(--ink-primary);display:flex;gap:var(--s-2)}footer .btn{flex:1}
+    .overlay{position:absolute;inset:0;background:rgba(0,0,0,.26);display:none;align-items:flex-end;justify-content:center;padding:var(--s-3);z-index:100}.overlay.open{display:flex}
+    .sheet{width:100%;max-width:560px;max-height:85vh;overflow-y:auto;border:3px solid var(--ink-primary);border-radius:var(--radius-xl);background:var(--bg-card);box-shadow:var(--shadow-soft);padding:var(--s-3);animation:slideUp var(--motion-fast) var(--ease-out)}.sheet h2{margin:0 0 var(--s-1);font-size:var(--text-xl);font-weight:900;text-align:center}.sheet>p{margin:0 0 var(--s-3);color:var(--ink-secondary);font-weight:800;font-size:var(--text-sm);text-align:center}.sheet-actions{display:flex;gap:var(--s-2);margin-top:var(--s-3)}.sheet-actions .btn{flex:1}
+    .settings-group{background:var(--bg-muted);border:2px solid var(--ink-primary);border-radius:var(--radius-md);overflow:hidden}.setting-row{display:flex;justify-content:space-between;align-items:center;padding:var(--s-2);min-height:56px}.setting-row+.setting-row{border-top:2px solid var(--ink-primary)}.setting-label{font-weight:900;font-size:var(--text-sm);color:var(--ink-primary)}
+    .toggle{width:52px;height:32px;background:var(--bg-canvas);border:2px solid var(--ink-primary);border-radius:16px;position:relative;cursor:pointer}.toggle::after{content:'';position:absolute;width:24px;height:24px;background:var(--bg-card);border:2px solid var(--ink-primary);border-radius:12px;top:2px;left:2px;transition:left var(--motion-fast)}.toggle.on{background:var(--color-success);border-color:var(--color-success)}.toggle.on::after{left:22px;border-color:var(--color-success)}
+    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-2);margin-bottom:var(--s-3)}.stat-card{background:var(--bg-muted);border:2px solid var(--ink-primary);border-radius:var(--radius-md);padding:var(--s-2);text-align:center}.stat-card-value{font-size:var(--text-2xl);font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}.stat-card-label{font-size:var(--text-xs);font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-secondary);margin-top:4px}
+    .explain-box{background:var(--bg-muted);border:2px solid var(--ink-primary);border-radius:var(--radius-md);padding:var(--s-3)}.explain-title{font-weight:900;font-size:var(--text-sm);color:var(--accent);margin-bottom:var(--s-2)}.explain-result{background:var(--accent);color:white;padding:var(--s-2);border-radius:var(--radius-md);text-align:center;font-weight:900;font-size:var(--text-lg);margin-top:var(--s-2)}
+    .db-stats{margin-top:var(--s-2);padding:var(--s-2);background:var(--bg-muted);border-radius:var(--radius-sm);font-size:var(--text-xs)}.db-stats h4{margin:0 0 var(--s-1);color:var(--accent);font-size:var(--text-sm)}.db-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px}.db-total{margin-top:var(--s-1);font-weight:900;color:var(--accent);border-top:1px solid var(--ink-light);padding-top:var(--s-1)}
+    @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:400px){header{padding:0 var(--s-2)}.viewport{padding:var(--s-2)}footer{padding:var(--s-2)}.brand-title{font-size:var(--text-lg)}.pill{padding:8px 10px;min-height:44px}.grade-btn{min-height:48px;font-size:var(--text-md)}.answer-btn{font-size:var(--text-sm);min-height:52px}.btn{min-height:48px;font-size:var(--text-sm)}.color-swatch{width:50px;height:50px}}
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <header>
+      <div class="brand">
+        <div class="brand-title">🎨 Kunst üben</div>
+        <div class="brand-subtitle">Kidsneed Kreativ</div>
+      </div>
+      <div class="header-stats">
+        <div class="pill" id="stats-pill" role="button" tabindex="0"><span class="icon">✓</span><span class="val" id="score">0</span>/<span class="val" id="total">0</span></div>
+        <div class="pill"><span class="icon">🔥</span><span class="val" id="streak">0</span></div>
+      </div>
+    </header>
+    <main class="viewport">
+      <div class="card">
+        <section class="card-section">
+          <div class="section-label">Einstellungen</div>
+          <div class="controls-row">
+            <div class="control-group">
+              <label>Thema</label>
+              <select id="task-type">
+                <option value="random">🎲 Zufällig</option>
+                <optgroup label="Farbenlehre">
+                  <option value="colorNames">Farben erkennen</option>
+                  <option value="colorMixing">Farben mischen</option>
+                  <option value="warmCold">Warm & Kalt</option>
+                  <option value="complementary">Komplementärfarben</option>
+                </optgroup>
+                <optgroup label="Formen & Linien">
+                  <option value="basicShapes">Grundformen</option>
+                  <option value="lineTypes">Linienarten</option>
+                </optgroup>
+                <optgroup label="Komposition">
+                  <option value="foregroundBackground">Vorder-/Hintergrund</option>
+                  <option value="perspective">Perspektive</option>
+                </optgroup>
+                <optgroup label="Materialien">
+                  <option value="materials">Malmaterialien</option>
+                  <option value="techniques">Maltechniken</option>
+                </optgroup>
+                <optgroup label="Kunstgeschichte">
+                  <option value="artists">Berühmte Künstler</option>
+                  <option value="artStyles">Kunststile</option>
+                </optgroup>
+                <optgroup label="Ästhetik">
+                  <option value="emotions">Farben & Gefühle</option>
+                  <option value="contrast">Kontraste</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Klassenstufe</label>
+              <div class="grade-grid" id="grades">
+                <button class="grade-btn selected" data-g="1" type="button">1</button>
+                <button class="grade-btn" data-g="2" type="button">2</button>
+                <button class="grade-btn" data-g="3" type="button">3</button>
+                <button class="grade-btn" data-g="4" type="button">4</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="card-section">
+          <div class="task-area" id="task-area">
+            <div class="task-label" id="task-focus">Starte eine Aufgabe</div>
+            <div class="task-text" id="task-question">Wähle ein Thema und klicke auf "Neue Aufgabe"</div>
+            <div id="task-visual"></div>
+          </div>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback"><span class="ficon">🎨</span><span>Kunst kommt von Können!</span></div>
+          <div class="history-dots" id="history-dots"></div>
+        </section>
+        <section class="card-section">
+          <div class="actions">
+            <button class="btn" id="help-btn" disabled type="button">💡 Wissen</button>
+            <button class="btn primary" id="start-btn" type="button">Neue Aufgabe</button>
+          </div>
+        </section>
+      </div>
+      <div class="db-stats" id="db-stats"></div>
+    </main>
+    <footer>
+      <a class="btn" href="https://humaneed.github.io/kidsneed/">← Hub</a>
+      <button class="btn" id="settings-btn" type="button">⚙️</button>
+      <button class="btn" id="stats-btn" type="button">📊</button>
+    </footer>
+    <div class="overlay" id="modal-help"><div class="sheet"><h2>💡 Kunstwissen</h2><div id="help-content"></div><div class="sheet-actions"><button class="btn primary" id="ok-help" type="button">Verstanden</button></div></div></div>
+    <div class="overlay" id="modal-settings"><div class="sheet"><h2>⚙️ Einstellungen</h2><p>Passe dein Übungserlebnis an.</p><div class="settings-group"><div class="setting-row"><span class="setting-label">Töne</span><div class="toggle on" id="toggle-sound" role="switch"></div></div><div class="setting-row"><span class="setting-label">Tastaturkürzel</span><div class="toggle on" id="toggle-keyboard" role="switch"></div></div></div><div class="sheet-actions"><button class="btn" id="reset-stats" type="button">🗑️ Reset</button><button class="btn primary" id="ok-settings" type="button">Fertig</button></div></div></div>
+    <div class="overlay" id="modal-stats"><div class="sheet"><h2>📊 Statistiken</h2><div id="stats-content"></div><div class="sheet-actions"><button class="btn primary" id="ok-stats" type="button">Schließen</button></div></div></div>
+  </div>
+<script>
+(function(){'use strict';
+const $=id=>document.getElementById(id);
+const Utils={
+  rnd:(a,b)=>Math.floor(Math.random()*(b-a+1))+a,
+  pick:a=>a[Math.floor(Math.random()*a.length)],
+  pickN:(a,n)=>Utils.shuffle(a).slice(0,n),
+  shuffle:a=>a.slice().sort(()=>Math.random()-.5)
+};
+
+const state={grade:1,score:0,total:0,streak:0,maxStreak:0,currentTask:null,answered:false,history:[],settings:{sound:true,keyboard:true}};
+
+const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+const playBeep=(f,d,t='sine')=>{if(!state.settings.sound)return;if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.3,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+d);o.start();o.stop(audioCtx.currentTime+d)};
+const playCorrect=()=>{playBeep(523,.12);setTimeout(()=>playBeep(659,.15),100)};
+const playIncorrect=()=>playBeep(294,.2,'triangle');
+
+const saveState=()=>{try{localStorage.setItem('kidsneed_kunst',JSON.stringify({score:state.score,total:state.total,streak:state.streak,maxStreak:state.maxStreak,history:state.history.slice(-30),settings:state.settings,grade:state.grade}))}catch{}};
+const loadState=()=>{try{const s=JSON.parse(localStorage.getItem('kidsneed_kunst'));if(s){Object.assign(state,{score:s.score||0,total:s.total||0,streak:s.streak||0,maxStreak:s.maxStreak||0,history:s.history||[],grade:s.grade||1});state.settings={...state.settings,...s.settings};document.querySelectorAll('.grade-btn').forEach(b=>b.classList.toggle('selected',+b.dataset.g===state.grade));$('toggle-sound').classList.toggle('on',state.settings.sound);$('toggle-keyboard').classList.toggle('on',state.settings.keyboard)}}catch{}};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KUNST-DATENBANK
+// ═══════════════════════════════════════════════════════════════════════════
+
+const COLORS = {
+  primary: [
+    {name:'Rot',hex:'#C4726C',emoji:'🔴'},
+    {name:'Gelb',hex:'#E8C547',emoji:'🟡'},
+    {name:'Blau',hex:'#4A7C91',emoji:'🔵'}
+  ],
+  secondary: [
+    {name:'Orange',hex:'#D4A574',emoji:'🟠',mix:['Rot','Gelb']},
+    {name:'Grün',hex:'#7BA08A',emoji:'🟢',mix:['Gelb','Blau']},
+    {name:'Violett',hex:'#8B7BA0',emoji:'🟣',mix:['Rot','Blau']}
+  ],
+  tertiary: [
+    {name:'Rot-Orange',hex:'#D4856C',mix:['Rot','Orange']},
+    {name:'Gelb-Orange',hex:'#E8B347',mix:['Gelb','Orange']},
+    {name:'Gelb-Grün',hex:'#A8C47A',mix:['Gelb','Grün']},
+    {name:'Blau-Grün',hex:'#5A9B8A',mix:['Blau','Grün']},
+    {name:'Blau-Violett',hex:'#6B6BA0',mix:['Blau','Violett']},
+    {name:'Rot-Violett',hex:'#A06B8A',mix:['Rot','Violett']}
+  ],
+  neutral: [
+    {name:'Weiß',hex:'#FFFFFF',emoji:'⚪'},
+    {name:'Schwarz',hex:'#2D2A26',emoji:'⚫'},
+    {name:'Grau',hex:'#9C9588',emoji:'🔘'},
+    {name:'Braun',hex:'#8B6B5C',emoji:'🟤'}
+  ],
+  warm: ['Rot','Orange','Gelb','Rot-Orange','Gelb-Orange'],
+  cold: ['Blau','Grün','Violett','Blau-Grün','Blau-Violett'],
+  complementary: [
+    {a:'Rot',b:'Grün'},{a:'Gelb',b:'Violett'},{a:'Blau',b:'Orange'},
+    {a:'Rot-Orange',b:'Blau-Grün'},{a:'Gelb-Orange',b:'Blau-Violett'},{a:'Gelb-Grün',b:'Rot-Violett'}
+  ]
+};
+
+const SHAPES = {
+  basic: [
+    {name:'Kreis',emoji:'⭕',desc:'Rund, keine Ecken'},
+    {name:'Quadrat',emoji:'⬛',desc:'4 gleiche Seiten, 4 rechte Winkel'},
+    {name:'Rechteck',emoji:'▬',desc:'4 Seiten, 4 rechte Winkel'},
+    {name:'Dreieck',emoji:'🔺',desc:'3 Seiten, 3 Ecken'},
+    {name:'Oval',emoji:'⬭',desc:'Ei-Form'},
+    {name:'Raute',emoji:'◆',desc:'4 gleiche Seiten, schräg'}
+  ],
+  complex: [
+    {name:'Fünfeck',emoji:'⬠',desc:'5 Ecken'},
+    {name:'Sechseck',emoji:'⬡',desc:'6 Ecken, wie Bienenwabe'},
+    {name:'Stern',emoji:'⭐',desc:'Zacken nach außen'},
+    {name:'Herz',emoji:'❤️',desc:'Symbol für Liebe'},
+    {name:'Halbkreis',emoji:'◗',desc:'Halber Kreis'},
+    {name:'Trapez',emoji:'⏢',desc:'4 Seiten, 2 parallel'}
+  ]
+};
+
+const LINES = [
+  {name:'gerade',emoji:'━',desc:'Direkt von A nach B'},
+  {name:'wellig',emoji:'〰️',desc:'Wie Wellen im Wasser'},
+  {name:'zickzack',emoji:'⚡',desc:'Hin und her'},
+  {name:'spirale',emoji:'🌀',desc:'Dreht sich nach innen'},
+  {name:'gepunktet',emoji:'┅',desc:'Aus Punkten'},
+  {name:'gestrichelt',emoji:'┄',desc:'Aus kurzen Strichen'}
+];
+
+const MATERIALS = [
+  {name:'Buntstifte',emoji:'✏️',desc:'Holzstifte mit Farbmine',use:'Zeichnen, Ausmalen'},
+  {name:'Wasserfarben',emoji:'🎨',desc:'Farben die mit Wasser gemischt werden',use:'Malen auf Papier'},
+  {name:'Wachsmalkreiden',emoji:'🖍️',desc:'Wachsige Stifte',use:'Kräftige Farben'},
+  {name:'Fingerfarben',emoji:'🖐️',desc:'Dicke Farbe zum Malen mit Fingern',use:'Drucke, Kleckse'},
+  {name:'Ölpastellkreiden',emoji:'🌈',desc:'Weiche, cremige Stifte',use:'Leuchtende Bilder'},
+  {name:'Acrylfarben',emoji:'🪣',desc:'Schnell trocknende Farben',use:'Auf Leinwand'},
+  {name:'Kohle',emoji:'⬛',desc:'Schwarzer Zeichenstift',use:'Skizzen, Schatten'},
+  {name:'Filzstifte',emoji:'🖊️',desc:'Stifte mit Filzspitze',use:'Kräftige Linien'}
+];
+
+const TECHNIQUES = [
+  {name:'Nass-in-Nass',desc:'Farbe in noch nasse Farbe malen',effect:'Farben verlaufen ineinander'},
+  {name:'Tupftechnik',desc:'Mit Schwamm oder Pinsel tupfen',effect:'Strukturen entstehen'},
+  {name:'Spritztechnik',desc:'Farbe aufspritzen',effect:'Punkte und Sprenkler'},
+  {name:'Frottage',desc:'Über Strukturen reiben',effect:'Muster erscheinen'},
+  {name:'Kratztechnik',desc:'In Farbe kratzen',effect:'Linien durch Kratzen'},
+  {name:'Collage',desc:'Papier aufkleben',effect:'Bild aus Teilen'},
+  {name:'Drucken',desc:'Mit Stempeln drucken',effect:'Gleiche Formen wiederholen'}
+];
+
+const ARTISTS = {
+  1: [
+    {name:'Vincent van Gogh',period:'1853-1890',style:'Expressionismus',country:'Niederlande',works:['Sternennacht','Sonnenblumen'],fact:'Malte über 900 Bilder in nur 10 Jahren',emoji:'🌻'},
+    {name:'Claude Monet',period:'1840-1926',style:'Impressionismus',country:'Frankreich',works:['Seerosen','Impression Sonnenaufgang'],fact:'Hatte einen berühmten Garten mit Seerosen',emoji:'🪷'},
+    {name:'Pablo Picasso',period:'1881-1973',style:'Kubismus',country:'Spanien',works:['Guernica','Drei Musikanten'],fact:'Konnte schon als Kind wie ein Erwachsener malen',emoji:'🎭'}
+  ],
+  2: [
+    {name:'Leonardo da Vinci',period:'1452-1519',style:'Renaissance',country:'Italien',works:['Mona Lisa','Das letzte Abendmahl'],fact:'War auch Erfinder und Wissenschaftler',emoji:'🖼️'},
+    {name:'Wassily Kandinsky',period:'1866-1944',style:'Abstrakte Kunst',country:'Russland',works:['Komposition VIII','Gelb-Rot-Blau'],fact:'Gilt als Erfinder der abstrakten Malerei',emoji:'🔷'},
+    {name:'Frida Kahlo',period:'1907-1954',style:'Surrealismus',country:'Mexiko',works:['Die zwei Fridas','Selbstbildnis'],fact:'Malte viele Selbstporträts',emoji:'🌺'}
+  ],
+  3: [
+    {name:'Albrecht Dürer',period:'1471-1528',style:'Renaissance',country:'Deutschland',works:['Feldhase','Betende Hände'],fact:'Berühmt für seine detaillierten Zeichnungen',emoji:'🐰'},
+    {name:'Henri Matisse',period:'1869-1954',style:'Fauvismus',country:'Frankreich',works:['Der Tanz','Die Schnecke'],fact:'Schuf im Alter Scherenschnitte',emoji:'✂️'},
+    {name:'Gustav Klimt',period:'1862-1918',style:'Jugendstil',country:'Österreich',works:['Der Kuss','Lebensbaum'],fact:'Verwendete echtes Blattgold',emoji:'💛'}
+  ],
+  4: [
+    {name:'Michelangelo',period:'1475-1564',style:'Renaissance',country:'Italien',works:['Sixtinische Kapelle','David'],fact:'Lag 4 Jahre auf dem Rücken um die Decke zu malen',emoji:'⛪'},
+    {name:'Rembrandt',period:'1606-1669',style:'Barock',country:'Niederlande',works:['Die Nachtwache','Selbstbildnis'],fact:'Meister von Licht und Schatten',emoji:'💡'},
+    {name:'Paul Klee',period:'1879-1940',style:'Expressionismus',country:'Schweiz',works:['Senecio','Burg und Sonne'],fact:'Seine Bilder sehen oft aus wie Kinderzeichnungen',emoji:'🏰'}
+  ]
+};
+
+const ART_STYLES = [
+  {name:'Impressionismus',desc:'Flüchtige Lichteindrücke, kurze Pinselstriche',artists:['Monet','Renoir'],example:'Seerosen'},
+  {name:'Expressionismus',desc:'Starke Gefühle, kräftige Farben',artists:['van Gogh','Munch'],example:'Der Schrei'},
+  {name:'Kubismus',desc:'Alles aus geometrischen Formen',artists:['Picasso','Braque'],example:'Gitarre'},
+  {name:'Abstrakte Kunst',desc:'Keine erkennbaren Dinge, nur Farben und Formen',artists:['Kandinsky','Mondrian'],example:'Komposition'},
+  {name:'Pop-Art',desc:'Alltägliche Dinge, bunte Farben',artists:['Warhol','Lichtenstein'],example:'Suppendose'},
+  {name:'Realismus',desc:'Sieht aus wie ein Foto',artists:['Courbet'],example:'Naturgetreu'},
+  {name:'Surrealismus',desc:'Wie ein Traum, unwirklich',artists:['Dalí','Magritte'],example:'Schmelzende Uhren'}
+];
+
+const EMOTIONS = [
+  {emotion:'Freude',colors:['Gelb','Orange'],reason:'Helle, warme Farben wirken fröhlich'},
+  {emotion:'Trauer',colors:['Blau','Grau'],reason:'Kühle, dunkle Farben wirken traurig'},
+  {emotion:'Wut',colors:['Rot','Schwarz'],reason:'Starke Farben drücken Kraft aus'},
+  {emotion:'Ruhe',colors:['Blau','Grün'],reason:'Kühle Farben beruhigen'},
+  {emotion:'Energie',colors:['Rot','Orange','Gelb'],reason:'Warme Farben sind aufregend'},
+  {emotion:'Natur',colors:['Grün','Braun'],reason:'Erinnern an Pflanzen und Erde'},
+  {emotion:'Reinheit',colors:['Weiß'],reason:'Weiß wirkt sauber und rein'},
+  {emotion:'Geheimnis',colors:['Violett','Schwarz'],reason:'Dunkle Töne wirken geheimnisvoll'}
+];
+
+const CONTRASTS = [
+  {name:'Hell-Dunkel-Kontrast',desc:'Helle und dunkle Farben nebeneinander',example:'Schwarz neben Weiß'},
+  {name:'Kalt-Warm-Kontrast',desc:'Warme und kalte Farben zusammen',example:'Blau neben Orange'},
+  {name:'Komplementärkontrast',desc:'Gegenfarben im Farbkreis',example:'Rot neben Grün'},
+  {name:'Größenkontrast',desc:'Große und kleine Formen',example:'Riesiger Kreis, winziger Punkt'},
+  {name:'Formkontrast',desc:'Verschiedene Formen zusammen',example:'Rund neben Eckig'},
+  {name:'Quantitätskontrast',desc:'Viel vs. Wenig von einer Farbe',example:'Viel Blau, bisschen Rot'}
+];
+
+const COMPOSITION = {
+  layers: ['Vordergrund','Mittelgrund','Hintergrund'],
+  rules: ['Drittel-Regel','Goldener Schnitt','Symmetrie','Balance'],
+  perspectives: [
+    {name:'Vogelperspektive',desc:'Von oben schauen',emoji:'🦅'},
+    {name:'Froschperspektive',desc:'Von unten schauen',emoji:'🐸'},
+    {name:'Normalperspektive',desc:'Auf Augenhöhe',emoji:'👁️'}
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GENERATOREN
+// ═══════════════════════════════════════════════════════════════════════════
+
+const allColors = [...COLORS.primary,...COLORS.secondary,...COLORS.tertiary,...COLORS.neutral];
+const getColorByName = n => allColors.find(c=>c.name===n);
+
+const Gen = {
+  colorNames(lvl) {
+    const pool = lvl <= 2 ? [...COLORS.primary,...COLORS.secondary,...COLORS.neutral] : allColors;
+    const color = Utils.pick(pool);
+    const wrong = Utils.pickN(pool.filter(c=>c.name!==color.name),2).map(c=>c.name);
+    return {
+      type:'colorNames',q:'Welche Farbe ist das?',a:color.name,
+      options:Utils.shuffle([color.name,...wrong]),
+      visual:{type:'swatch',hex:color.hex},
+      explain:`Diese Farbe heißt <b>${color.name}</b>.${color.emoji?' '+color.emoji:''}`,
+      focus:'Farben erkennen'
+    };
+  },
+
+  colorMixing(lvl) {
+    const pool = lvl <= 2 ? COLORS.secondary : [...COLORS.secondary,...COLORS.tertiary];
+    const color = Utils.pick(pool.filter(c=>c.mix));
+    const wrongColors = pool.filter(c=>c.name!==color.name).map(c=>c.name);
+    return {
+      type:'colorMixing',q:`Welche Farbe entsteht?\n\n${color.mix[0]} + ${color.mix[1]} = ?`,a:color.name,
+      options:Utils.shuffle([color.name,...Utils.pickN(wrongColors,2)]),
+      visual:{type:'mixing',colors:color.mix},
+      explain:`<b>${color.mix[0]}</b> + <b>${color.mix[1]}</b> = <b>${color.name}</b>`,
+      focus:'Farben mischen'
+    };
+  },
+
+  warmCold(lvl) {
+    const isWarm = Utils.rnd(0,1) === 0;
+    const pool = isWarm ? COLORS.warm : COLORS.cold;
+    const correct = Utils.pick(pool);
+    const wrongPool = isWarm ? COLORS.cold : COLORS.warm;
+    const wrong = Utils.pickN(wrongPool,2);
+    return {
+      type:'warmCold',q:`Welche Farbe ist ${isWarm?'WARM':'KALT'}?`,a:correct,
+      options:Utils.shuffle([correct,...wrong]),
+      explain:`<b>${correct}</b> ist eine ${isWarm?'warme':'kalte'} Farbe.<br>Warme Farben: Rot, Orange, Gelb<br>Kalte Farben: Blau, Grün, Violett`,
+      focus:'Warm & Kalt'
+    };
+  },
+
+  complementary(lvl) {
+    const pair = Utils.pick(COLORS.complementary);
+    const askFor = Utils.rnd(0,1) === 0 ? 'a' : 'b';
+    const question = askFor === 'a' ? pair.b : pair.a;
+    const answer = askFor === 'a' ? pair.a : pair.b;
+    const allNames = [...COLORS.primary,...COLORS.secondary].map(c=>c.name);
+    const wrong = Utils.pickN(allNames.filter(n=>n!==answer),2);
+    return {
+      type:'complementary',q:`Welche Farbe ist die Komplementärfarbe von ${question}?`,a:answer,
+      options:Utils.shuffle([answer,...wrong]),
+      visual:{type:'swatch',hex:getColorByName(question)?.hex||'#888'},
+      explain:`<b>${pair.a}</b> und <b>${pair.b}</b> sind Komplementärfarben.<br>Sie liegen sich im Farbkreis gegenüber.`,
+      focus:'Komplementärfarben'
+    };
+  },
+
+  basicShapes(lvl) {
+    const pool = lvl <= 2 ? SHAPES.basic : [...SHAPES.basic,...SHAPES.complex];
+    const shape = Utils.pick(pool);
+    const wrong = Utils.pickN(pool.filter(s=>s.name!==shape.name),2).map(s=>s.name);
+    return {
+      type:'basicShapes',q:'Welche Form ist das?',a:shape.name,
+      options:Utils.shuffle([shape.name,...wrong]),
+      visual:{type:'shape',emoji:shape.emoji},
+      explain:`Das ist ein <b>${shape.name}</b>.<br>${shape.desc}`,
+      focus:'Grundformen'
+    };
+  },
+
+  lineTypes(lvl) {
+    const line = Utils.pick(LINES);
+    const wrong = Utils.pickN(LINES.filter(l=>l.name!==line.name),2).map(l=>l.name);
+    return {
+      type:'lineTypes',q:'Welche Linienart ist das?',a:line.name,
+      options:Utils.shuffle([line.name,...wrong]),
+      visual:{type:'line',emoji:line.emoji},
+      explain:`Das ist eine <b>${line.name}e</b> Linie.<br>${line.desc}`,
+      focus:'Linienarten'
+    };
+  },
+
+  foregroundBackground(lvl) {
+    const layer = Utils.pick(COMPOSITION.layers);
+    const wrong = COMPOSITION.layers.filter(l=>l!==layer);
+    const scenarios = {
+      'Vordergrund': 'Der große Baum direkt vor dir',
+      'Mittelgrund': 'Das Haus in der Mitte des Bildes',
+      'Hintergrund': 'Die Berge weit hinten'
+    };
+    return {
+      type:'foregroundBackground',q:`Wo befindet sich das?\n\n"${scenarios[layer]}"`,a:layer,
+      options:Utils.shuffle([layer,...wrong]),
+      explain:`Der <b>${layer}</b> ist ${layer==='Vordergrund'?'vorne im Bild':layer==='Mittelgrund'?'in der Mitte':'hinten im Bild'}.`,
+      focus:'Bildebenen'
+    };
+  },
+
+  perspective(lvl) {
+    const persp = Utils.pick(COMPOSITION.perspectives);
+    const wrong = COMPOSITION.perspectives.filter(p=>p.name!==persp.name).map(p=>p.name);
+    return {
+      type:'perspective',q:`Wie heißt diese Sichtweise?\n\n"${persp.desc}"`,a:persp.name,
+      options:Utils.shuffle([persp.name,...wrong]),
+      visual:{type:'emoji',emoji:persp.emoji},
+      explain:`<b>${persp.name}</b>: ${persp.desc} ${persp.emoji}`,
+      focus:'Perspektive'
+    };
+  },
+
+  materials(lvl) {
+    const mat = Utils.pick(MATERIALS);
+    const wrong = Utils.pickN(MATERIALS.filter(m=>m.name!==mat.name),2).map(m=>m.name);
+    return {
+      type:'materials',q:`Welches Material ist das?\n\n"${mat.desc}"`,a:mat.name,
+      options:Utils.shuffle([mat.name,...wrong]),
+      visual:{type:'emoji',emoji:mat.emoji},
+      explain:`<b>${mat.name}</b> ${mat.emoji}<br>${mat.desc}<br>Verwendung: ${mat.use}`,
+      focus:'Malmaterialien'
+    };
+  },
+
+  techniques(lvl) {
+    const tech = Utils.pick(TECHNIQUES);
+    const wrong = Utils.pickN(TECHNIQUES.filter(t=>t.name!==tech.name),2).map(t=>t.name);
+    return {
+      type:'techniques',q:`Welche Maltechnik ist das?\n\n"${tech.desc}"`,a:tech.name,
+      options:Utils.shuffle([tech.name,...wrong]),
+      explain:`<b>${tech.name}</b><br>${tech.desc}<br>Effekt: ${tech.effect}`,
+      focus:'Maltechniken'
+    };
+  },
+
+  artists(lvl) {
+    const artistPool = ARTISTS[Math.min(lvl,4)] || ARTISTS[1];
+    const artist = Utils.pick(artistPool);
+    const allArtists = Object.values(ARTISTS).flat();
+    const wrong = Utils.pickN(allArtists.filter(a=>a.name!==artist.name),2).map(a=>a.name);
+    const qType = Utils.rnd(0,2);
+    let q,a;
+    if(qType===0) { q=`Wer malte "${artist.works[0]}"?`; a=artist.name; }
+    else if(qType===1) { q=`Welcher Künstler ist für den ${artist.style} bekannt?`; a=artist.name; }
+    else { q=`Welcher Künstler kam aus ${artist.country}?`; a=artist.name; }
+    return {
+      type:'artists',q,a,
+      options:Utils.shuffle([a,...wrong]),
+      visual:{type:'artist',emoji:artist.emoji,name:artist.name},
+      explain:`<b>${artist.name}</b> ${artist.emoji}<br>${artist.period}, ${artist.country}<br>Stil: ${artist.style}<br>Werke: ${artist.works.join(', ')}<br>Fun Fact: ${artist.fact}`,
+      focus:'Berühmte Künstler'
+    };
+  },
+
+  artStyles(lvl) {
+    const style = Utils.pick(ART_STYLES);
+    const wrong = Utils.pickN(ART_STYLES.filter(s=>s.name!==style.name),2).map(s=>s.name);
+    return {
+      type:'artStyles',q:`Welcher Kunststil passt?\n\n"${style.desc}"`,a:style.name,
+      options:Utils.shuffle([style.name,...wrong]),
+      explain:`<b>${style.name}</b><br>${style.desc}<br>Künstler: ${style.artists.join(', ')}`,
+      focus:'Kunststile'
+    };
+  },
+
+  emotions(lvl) {
+    const emo = Utils.pick(EMOTIONS);
+    const wrong = Utils.pickN(EMOTIONS.filter(e=>e.emotion!==emo.emotion),2).map(e=>e.emotion);
+    return {
+      type:'emotions',q:`Welches Gefühl drücken diese Farben aus?\n\n${emo.colors.join(', ')}`,a:emo.emotion,
+      options:Utils.shuffle([emo.emotion,...wrong]),
+      explain:`<b>${emo.colors.join(', ')}</b> stehen für <b>${emo.emotion}</b>.<br>${emo.reason}`,
+      focus:'Farben & Gefühle'
+    };
+  },
+
+  contrast(lvl) {
+    const con = Utils.pick(CONTRASTS);
+    const wrong = Utils.pickN(CONTRASTS.filter(c=>c.name!==con.name),2).map(c=>c.name);
+    return {
+      type:'contrast',q:`Welcher Kontrast ist das?\n\n"${con.example}"`,a:con.name,
+      options:Utils.shuffle([con.name,...wrong]),
+      explain:`<b>${con.name}</b><br>${con.desc}<br>Beispiel: ${con.example}`,
+      focus:'Kontraste'
+    };
+  }
+};
+
+const MasterGen = {
+  types: Object.keys(Gen),
+  generate(type, lvl) { return Gen[type](lvl); },
+  random(lvl) {
+    let types;
+    if(lvl===1) types=['colorNames','colorMixing','warmCold','basicShapes','lineTypes','materials'];
+    else if(lvl===2) types=['colorNames','colorMixing','warmCold','complementary','basicShapes','lineTypes','foregroundBackground','materials','artists'];
+    else types=this.types;
+    return this.generate(Utils.pick(types), lvl);
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UI
+// ═══════════════════════════════════════════════════════════════════════════
+
+const updateStats=()=>{$('score').textContent=state.score;$('total').textContent=state.total;$('streak').textContent=state.streak};
+const updateHistoryDots=()=>{$('history-dots').innerHTML=state.history.slice(-10).map(h=>`<div class="dot ${h.correct?'correct':'incorrect'}">${h.correct?'✓':'✗'}</div>`).join('')};
+const showFeedback=(text,type='')=>{const fb=$('feedback');fb.className='feedback'+(type?' '+type:'');fb.innerHTML=`<span class="ficon">${type==='success'?'✅':type==='error'?'❌':'🎨'}</span><span>${text}</span>`};
+
+const renderVisual = v => {
+  const c = $('task-visual');
+  if(!v) { c.innerHTML = ''; return; }
+  if(v.type === 'swatch') {
+    c.innerHTML = `<div class="visual-demo"><div class="color-swatch large" style="background:${v.hex}"></div></div>`;
+  } else if(v.type === 'mixing') {
+    const c1 = getColorByName(v.colors[0]);
+    const c2 = getColorByName(v.colors[1]);
+    c.innerHTML = `<div class="visual-demo">
+      <div class="color-swatch" style="background:${c1?.hex||'#888'}"></div>
+      <span style="font-size:24px;font-weight:900">+</span>
+      <div class="color-swatch" style="background:${c2?.hex||'#888'}"></div>
+      <span style="font-size:24px;font-weight:900">=</span>
+      <div class="color-swatch question">?</div>
+    </div>`;
+  } else if(v.type === 'shape' || v.type === 'line' || v.type === 'emoji') {
+    c.innerHTML = `<div class="visual-demo"><div class="shape-display">${v.emoji}</div></div>`;
+  } else if(v.type === 'artist') {
+    c.innerHTML = `<div class="visual-demo"><div class="artist-card"><div class="artist-emoji">${v.emoji}</div></div></div>`;
+  } else {
+    c.innerHTML = '';
+  }
+};
+
+const openModal = id => $(id).classList.add('open');
+const closeModal = id => $(id).classList.remove('open');
+
+const showStatsModal = () => {
+  const acc = state.total > 0 ? Math.round((state.score / state.total) * 100) : 0;
+  $('stats-content').innerHTML = `<div class="stats-grid">
+    <div class="stat-card"><div class="stat-card-value">${state.total}</div><div class="stat-card-label">Aufgaben</div></div>
+    <div class="stat-card"><div class="stat-card-value">${state.score}</div><div class="stat-card-label">Richtig</div></div>
+    <div class="stat-card"><div class="stat-card-value">${acc}%</div><div class="stat-card-label">Genauigkeit</div></div>
+    <div class="stat-card"><div class="stat-card-value">${state.maxStreak}</div><div class="stat-card-label">Beste Serie</div></div>
+  </div>`;
+  openModal('modal-stats');
+};
+
+const showDBStats = () => {
+  const counts = {
+    'Farben': allColors.length,
+    'Formen': SHAPES.basic.length + SHAPES.complex.length,
+    'Linien': LINES.length,
+    'Materialien': MATERIALS.length,
+    'Techniken': TECHNIQUES.length,
+    'Künstler': Object.values(ARTISTS).flat().length,
+    'Kunststile': ART_STYLES.length,
+    'Emotionen': EMOTIONS.length,
+    'Kontraste': CONTRASTS.length
+  };
+  const total = Object.values(counts).reduce((a,b) => a + b, 0);
+  let html = '<h4>📊 Kunst-Datenbank</h4><div class="db-grid">';
+  for(const [k,v] of Object.entries(counts)) html += `<div>${k}:</div><div><b>${v}</b></div>`;
+  html += `</div><div class="db-total">Gesamt: ${total}+ Einträge</div>`;
+  $('db-stats').innerHTML = html;
+};
+
+const render = task => {
+  state.currentTask = task;
+  state.answered = false;
+  $('task-focus').textContent = task.focus;
+  $('task-question').textContent = task.q;
+  $('help-btn').disabled = false;
+  renderVisual(task.visual);
+  showFeedback('Tippe auf die richtige Lösung');
+  $('answers').innerHTML = task.options.map(o => `<button class="answer-btn" data-v="${o}">${o}</button>`).join('');
+};
+
+const handleAnswer = (btn, val) => {
+  if(state.answered) return;
+  state.answered = true;
+  state.total++;
+  const ok = String(val) === String(state.currentTask.a);
+  if(ok) {
+    state.score++;
+    state.streak++;
+    if(state.streak > state.maxStreak) state.maxStreak = state.streak;
+    btn.classList.add('correct');
+    showFeedback('Richtig! Super gemacht! 🎉', 'success');
+    playCorrect();
+  } else {
+    state.streak = 0;
+    btn.classList.add('incorrect');
+    document.querySelectorAll('.answer-btn').forEach(b => {
+      if(String(b.dataset.v) === String(state.currentTask.a)) b.classList.add('correct');
+    });
+    showFeedback(`Fast! Die Antwort ist: ${state.currentTask.a}`, 'error');
+    playIncorrect();
+  }
+  document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+  state.history.push({correct: ok});
+  updateStats();
+  updateHistoryDots();
+  saveState();
+};
+
+const newTask = () => {
+  const type = $('task-type').value;
+  try {
+    render(type === 'random' ? MasterGen.random(state.grade) : MasterGen.generate(type, state.grade));
+  } catch(e) {
+    $('task-question').textContent = 'Fehler: ' + e.message;
+    console.error(e);
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EVENT LISTENERS
+// ═══════════════════════════════════════════════════════════════════════════
+
+$('grades').onclick = e => {
+  const btn = e.target.closest('.grade-btn');
+  if(!btn) return;
+  state.grade = +btn.dataset.g;
+  document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  saveState();
+};
+
+$('start-btn').onclick = newTask;
+
+$('help-btn').onclick = () => {
+  if(!state.currentTask) return;
+  $('help-content').innerHTML = `<div class="explain-box">
+    <div class="explain-title">💡 Kunstwissen</div>
+    ${state.currentTask.explain}
+    <div class="explain-result">Antwort: ${state.currentTask.a}</div>
+  </div>`;
+  openModal('modal-help');
+};
+
+$('stats-btn').onclick = showStatsModal;
+$('stats-pill').onclick = showStatsModal;
+$('settings-btn').onclick = () => openModal('modal-settings');
+
+$('toggle-sound').onclick = () => {
+  state.settings.sound = !state.settings.sound;
+  $('toggle-sound').classList.toggle('on');
+  saveState();
+};
+
+$('toggle-keyboard').onclick = () => {
+  state.settings.keyboard = !state.settings.keyboard;
+  $('toggle-keyboard').classList.toggle('on');
+  saveState();
+};
+
+$('reset-stats').onclick = () => {
+  if(!confirm('Wirklich alle Statistiken zurücksetzen?')) return;
+  state.score = 0;
+  state.total = 0;
+  state.streak = 0;
+  state.maxStreak = 0;
+  state.history = [];
+  updateStats();
+  updateHistoryDots();
+  saveState();
+  closeModal('modal-settings');
+};
+
+['help', 'settings', 'stats'].forEach(n => {
+  const okBtn = $(`ok-${n}`);
+  if(okBtn) okBtn.onclick = () => closeModal(`modal-${n}`);
+  $(`modal-${n}`).onclick = e => { if(e.target === $(`modal-${n}`)) closeModal(`modal-${n}`); };
+});
+
+$('answers').onclick = e => {
+  const b = e.target.closest('.answer-btn');
+  if(b && !b.disabled) handleAnswer(b, b.dataset.v);
+};
+
+document.onkeydown = e => {
+  if(!state.settings.keyboard) return;
+  if(e.key === 'Escape') {
+    ['help', 'settings', 'stats'].forEach(n => closeModal(`modal-${n}`));
+    return;
+  }
+  if(document.querySelector('.overlay.open')) return;
+  if(e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    $('start-btn').click();
+  } else if('1234'.includes(e.key)) {
+    const btn = document.querySelectorAll('.answer-btn')[+e.key - 1];
+    if(btn && !btn.disabled) btn.click();
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════
+
+loadState();
+updateStats();
+updateHistoryDots();
+showDBStats();
+console.log('✅ Kunst üben geladen – Kunst kommt von Können!');
+})();
+</script>
+</body>
+</html>
